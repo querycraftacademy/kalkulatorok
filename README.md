@@ -5,11 +5,11 @@ Ingyenes, egyfájlos, böngészőben futó kalkulátorok. Mindegyiket a Claude (
 
 **Kipróbálás a böngészőben:** https://querycraftacademy.github.io/kalkulatorok/
 
-| Kalkulátor | Fájl | Miről szól |
-|---|---|---|
-| Energetikai felújítás a Wekerle+ támogatással | [`felujitas-wekerle.html`](felujitas-wekerle.html) | Napelem, szigetelés vagy hőszivattyú egy kockaházra, támogatással és nélküle |
-| Lakáshitel-összehasonlító | [`lakashitel.html`](lakashitel.html) | Otthon Start, Wekerle Plusz vagy piaci hitel, használt vagy új lakásra |
-| Téli vagy négyévszakos gumi | [`teligumi.html`](teligumi.html) | Négy év költsége és a fékút-különbség |
+| Kalkulátor | Fájl | Miről szól | Videó |
+|---|---|---|---|
+| Energetikai felújítás a Wekerle+ támogatással | [`felujitas-wekerle.html`](felujitas-wekerle.html) | Napelem, szigetelés vagy hőszivattyú egy kockaházra, támogatással és nélküle | [52. rész](https://youtu.be/cWOlnPT0Ubg) (2026-11-29) |
+| Lakáshitel-összehasonlító | [`lakashitel.html`](lakashitel.html) | Otthon Start, Wekerle Plusz vagy piaci hitel, használt vagy új lakásra | [49. rész](https://youtu.be/iwjr9iL46Zo) (2026-11-26) |
+| Téli vagy négyévszakos gumi | [`teligumi.html`](teligumi.html) | Négy év költsége és a fékút-különbség | [50. rész](https://youtu.be/VKdYs8mXvL0) (2026-11-27) |
 
 Letöltve is működik: töltsd le a HTML-fájlt, és nyisd meg a böngészőben. Internet és telepítés nem kell hozzá.
 
