@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gumi-kalkulátor</title>
+<meta name="description" content="Két garnitúra (nyári + téli) vagy egy garnitúra négyévszakos gumi: 4 éves költség, kilométer és biztonsági összevetés, átírható adatokkal.">
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1b1f24; --muted:#5d6672; --line:#dfe3e8;
+  --a:#1f6feb; --a-soft:#e5efff; --b:#c2410c; --b-soft:#fdecdf;
+  --good:#1a7f37; --warn:#9a6700; --bad:#cf222e; --input:#ffffff; --shadow:0 1px 2px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1216; --card:#171b21; --ink:#e6e9ee; --muted:#9aa4b1; --line:#2a313a;
+    --a:#5b9dff; --a-soft:#14243d; --b:#f0884f; --b-soft:#3a2214;
+    --good:#4ac26b; --warn:#d4a72c; --bad:#ff6b6b; --input:#0f1216; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --card:#171b21; --ink:#e6e9ee; --muted:#9aa4b1; --line:#2a313a;
+  --a:#5b9dff; --a-soft:#14243d; --b:#f0884f; --b-soft:#3a2214;
+  --good:#4ac26b; --warn:#d4a72c; --bad:#ff6b6b; --input:#0f1216; --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.55rem;margin:0 0 4px;line-height:1.25}
+h2{font-size:1.1rem;margin:0 0 10px}
+h3{font-size:.95rem;margin:14px 0 6px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+p.lead{color:var(--muted);margin:0 0 16px;max-width:820px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--a)}
+button.on{background:var(--a);border-color:var(--a);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow);min-width:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}
+label{display:block;font-size:.86rem;color:var(--muted)}
+label span.u{font-size:.76rem;opacity:.85}
+label span.u::before{content:"("} label span.u::after{content:")"}
+input[type=number]{display:block;margin-top:3px;font:inherit;color:var(--ink);background:var(--input);border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:100%}
+input[type=number]:focus{outline:2px solid var(--a);outline-offset:0;border-color:var(--a)}
+label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);align-self:end;padding-bottom:6px}
+.note{font-size:.82rem;color:var(--muted);margin:6px 0 0}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.res{grid-template-columns:1fr}}
+.opt{border-radius:10px;padding:12px;border:1px solid var(--line)}
+.opt.a{background:var(--a-soft)} .opt.b{background:var(--b-soft)}
+.opt .t{font-weight:600;font-size:.92rem}
+.opt .big{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin:4px 0}
+.opt .sub{font-size:.85rem;color:var(--muted)}
+.verdict{margin:12px 0 0;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);font-size:.95rem}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--muted);font-weight:600}
+tfoot td{font-weight:700}
+.tbl{overflow-x:auto}
+.bars{margin:10px 0 4px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.85rem}
+.bar .lab{width:120px;flex:none;color:var(--muted)}
+.bar .track{flex:1;display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)}
+.bar .seg{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.seg1{background:#3b82f6}.seg2{background:#f59e0b}.seg3{background:#10b981}.seg4{background:#8b5cf6}.seg5{background:#94a3b8}
+.mode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mode button{border:0;border-radius:0}
+.safety td.d{font-weight:600}
+.pos{color:var(--bad)} .neg{color:var(--good)}
+.src{font-size:.82rem;color:var(--muted)}
+.src li{margin:3px 0}
+a{color:var(--a)}
+.full{grid-column:1/-1}
+.pill{display:inline-block;font-size:.75rem;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:6px;vertical-align:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Téli gumi a nyári mellé, vagy egy garnitúra négyévszakos?</h1>
+  <p class="lead">4 éves összevetés egy 205/55 R16-os autóra (alapértelmezés: 2016-os Skoda Octavia, évi 15&nbsp;000&nbsp;km, Budapest és agglomeráció, évente egy osztrák síút). Minden szám átírható; az eredmény azonnal frissül. Az alapértékek forrásai a lap alján vannak (2026. november).</p>
+
+  <div class="toolbar">
+    <span class="src">Gumikategória:</span>
+    <button id="pMid" type="button">Középkategória</button>
+    <button id="pPrem" type="button">Prémium</button>
+    <span style="flex:1"></span>
+    <button id="reset" type="button" title="Minden mező vissza az alapértékre">Alapértékek</button>
+    <button id="theme" type="button" title="Világos / sötét">◐</button>
+  </div>
+
+  <div class="grid">
+    <!-- BAL: bemenetek -->
+    <div class="card">
+      <h2>Adatok</h2>
+
+      <h3>Használat</h3>
+      <div class="fields">
+        <label>Időszak <span class="u">év</span><input type="number" id="yrs" min="1" max="10" step="1"></label>
+        <label>Éves futás <span class="u">km/év</span><input type="number" id="kmY" min="1000" step="500"></label>
+        <label>A téli félév (nov–márc.) km-aránya <span class="u">%</span><input type="number" id="wShare" min="0" max="100" step="1"></label>
+      </div>
+
+      <h3>Gumiárak <span class="pill">Ft / db</span></h3>
+      <div class="fields">
+        <label>Nyári gumi <span class="u">Ft/db</span><input type="number" id="pS" min="0" step="500"></label>
+        <label>Téli gumi <span class="u">Ft/db</span><input type="number" id="pW" min="0" step="500"></label>
+        <label>Négyévszakos gumi <span class="u">Ft/db</span><input type="number" id="pA" min="0" step="500"></label>
+      </div>
+
+      <h3>Élettartam</h3>
+      <div class="fields">
+        <label>Nyári gumi futásteljesítmény <span class="u">km</span><input type="number" id="lS" min="1000" step="1000"></label>
+        <label>Téli gumi futásteljesítmény <span class="u">km</span><input type="number" id="lW" min="1000" step="1000"></label>
+        <label>Négyévszakos futásteljesítmény <span class="u">km</span><input type="number" id="lA" min="1000" step="1000"></label>
+        <label>Max. életkor (öregedés) <span class="u">év</span><input type="number" id="maxAge" min="1" step="1"></label>
+      </div>
+      <p class="note">Ausztriában télen min. 4&nbsp;mm profil kell (a négyévszakosra is). Ha a síút miatt 4&nbsp;mm-nél cseréled a négyévszakost, írj kisebb futásteljesítményt.</p>
+
+      <h3>Meglévő nyári garnitúra</h3>
+      <div class="fields">
+        <label>Még ennyi km-t bír <span class="u">km</span><input type="number" id="remS" min="0" step="1000"></label>
+        <label>Eladási ár, ha négyévszakosra váltasz <span class="u">Ft / garnitúra</span><input type="number" id="sellS" min="0" step="1000"></label>
+      </div>
+
+      <h3>Szerviz</h3>
+      <div class="fields">
+        <label class="chk"><input type="checkbox" id="rims"> Külön felnin lesz a téli gumi</label>
+        <label class="chk"><input type="checkbox" id="home"> Otthon tárolom (nincs tárolási díj)</label>
+        <label>Második felni ára <span class="u">Ft/db</span><input type="number" id="rimP" min="0" step="500"></label>
+        <label>Felni élettartama <span class="u">év</span><input type="number" id="rimLife" min="1" step="1"></label>
+        <label>Kerékcsere kész kerékkel (centrírozással) <span class="u">Ft/kerék</span><input type="number" id="swapWheel" min="0" step="100"></label>
+        <label>Átszerelés felnin + centrírozás <span class="u">Ft/kerék</span><input type="number" id="swapTyre" min="0" step="100"></label>
+        <label>Tárolás <span class="u">Ft / kerék / szezon</span><input type="number" id="store" min="0" step="100"></label>
+        <label>Négyévszakos: éves átforgatás <span class="u">Ft / év</span><input type="number" id="rot" min="0" step="500"></label>
+      </div>
+      <p class="note">Ha nincs külön felni, minden szezonváltáskor át kell szerelni a gumikat a meglévő felnire (drágább). Az új gumi felszerelése ilyenkor a szezonális cserével egy alkalom.</p>
+    </div>
+
+    <!-- JOBB: eredmények -->
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
+        <h2 style="margin:0">Eredmény</h2>
+        <div class="mode" role="group" aria-label="Számítási mód">
+          <button id="mCash" type="button" class="on">Kifizetés</button>
+          <button id="mWear" type="button">Elhasznált érték</button>
+        </div>
+      </div>
+      <p class="note" id="modeNote"></p>
+
+      <div class="res" style="margin-top:10px">
+        <div class="opt a">
+          <div class="t">A) Nyári + téli, cserével</div>
+          <div class="big" id="totA">–</div>
+          <div class="sub" id="subA"></div>
+        </div>
+        <div class="opt b">
+          <div class="t">B) Egy garnitúra négyévszakos</div>
+          <div class="big" id="totB">–</div>
+          <div class="sub" id="subB"></div>
+        </div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+
+      <div class="bars" id="bars"></div>
+      <div class="legend">
+        <span><i class="seg1"></i>gumi</span><span><i class="seg2"></i>szerelés / csere</span><span><i class="seg3"></i>tárolás</span><span><i class="seg4"></i>felni</span><span><i class="seg5"></i>levonás (eladott nyári)</span>
+      </div>
+
+      <h3>Részletezés</h3>
+      <div class="tbl"><table id="tbl">
+        <thead><tr><th>Tétel</th><th>A) Nyári + téli</th><th>B) Négyévszakos</th></tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table></div>
+
+      <h3>Kilométerek</h3>
+      <div class="tbl"><table id="kmt">
+        <thead><tr><th>Garnitúra</th><th>Megtett km</th><th>Élettartam</th><th>Elhasználva</th><th>Új garnitúra kell</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <!-- Biztonság -->
+    <div class="card full safety">
+      <h2>Biztonsági különbség: fékút</h2>
+      <p class="note" style="margin-top:0">Az alapértékek a 2026-os netzwelt/AvD/Tempotire teszt prémium gumijainak átlagai (havas fékezés, a cikk adataiból visszaszámolva kb. 50&nbsp;km/h-ról). A téli és a négyévszakos mezőny más autón és méretben futott, ezért ez irányadó, nem laborpontos összevetés. Írd át más teszt számaira.</p>
+      <div class="fields" style="margin-top:8px">
+        <label>Kezdősebesség <span class="u">km/h</span><input type="number" id="v0" min="10" step="5"></label>
+        <label>Havas fékút – téli <span class="u">m</span><input type="number" id="dW" min="1" step="0.1"></label>
+        <label>Havas fékút – négyévszakos <span class="u">m</span><input type="number" id="dA" min="1" step="0.1"></label>
+      </div>
+      <div class="tbl" style="margin-top:10px"><table id="saf">
+        <thead><tr><th>Összevetés</th><th>Fékút-különbség</th><th>Arány</th><th>Ennyivel ütközik, ahol a téli gumis autó már megállt</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="note">A maradék sebesség egyenletes lassulást feltételez: v = v₀·√(1 − d<sub>téli</sub>/d<sub>másik</sub>). Nedves és száraz úton a jó négyévszakos gumi a tesztekben hidegben a téli gumival egy szinten vagy jobban fékez, nyári melegben viszont elmarad a nyári gumitól. Jégen a különbség nagyobb, mint havon.</p>
+    </div>
+
+    <div class="card full">
+      <h2>Alapértékek forrásai</h2>
+      <ul class="src" id="srcList">
+        <li>Gumiárak (Ft/db, 205/55 R16, 2026.11.22., gumi.hu, gumiabroncs.hu, gumiwebshop.hu; kategóriánként 4–5 modell átlaga). Prémium: nyári 34&nbsp;400 (Primacy 4, PremiumContact 7, EfficientGrip Perf. 2, Turanza 6), téli 40&nbsp;500 (Alpin 7, TS 870, UltraGrip Perf. 3, Cinturato Winter 3, Blizzak 6), négyévszakos 35&nbsp;400 (CrossClimate 3, AllSeasonContact 2, Vector 4Seasons Gen-3, Turanza AS 6). Közép: nyári 26&nbsp;200, téli 31&nbsp;900, négyévszakos 27&nbsp;800 (Hankook, Kleber, Kumho, Semperit/Vredestein).</li>
+        <li>Második (acél)felni 6,5Jx16 5x112 ET46: kb. 18–22&nbsp;ezer Ft/db (webshopok keresési kivonata alapján, 2026.11.; durva becslés).</li>
+        <li>Csere- és tárolási díj: Gumipark (Budapest, Lurdy Ház) árlista, 2026: kerékcsere centrírozással 3&nbsp;400&nbsp;Ft/kerék, átszereléssel 5&nbsp;200&nbsp;Ft/kerék, kerékhotel 3&nbsp;000&nbsp;Ft/kerék; 3in1 Autóscentrum (Bp. X.) tárolás 10&nbsp;000&nbsp;Ft/4&nbsp;db/szezon; VB Gumi (Kistarcsa) alufelni 16" szerelés 6&nbsp;000&nbsp;Ft/db.</li>
+        <li>Fékutak: netzwelt.de „Winterreifen &amp; Ganzjahresreifen im Test 2026” (2026.09.25., AvD/Tempotire), prémium téli átlag 25,0&nbsp;m, prémium négyévszakos átlag 31,5&nbsp;m.</li>
+        <li>Futásteljesítmény: ACV/Auto Zeitung négyévszakos teszt 2026 (Goodyear ~50&nbsp;500&nbsp;km, Continental 45&nbsp;250&nbsp;km); ADAC 2024 (Goodyear &gt;60&nbsp;000, Pirelli SF2 33&nbsp;000&nbsp;km); Auto Zeitung téli teszt 2025 (prémium 39&nbsp;750–46&nbsp;750&nbsp;km). A nyári és a középkategóriás értékek feltételezések.</li>
+        <li>Meglévő nyári gumi: a „még 20&nbsp;000&nbsp;km” feltételezés, írd át a saját profilmélységed szerint.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // ---- Alapértékek (egy helyen; a valasz.md forrásaival egyezik) ----
+  var PRESETS = {
+    // Árak: a kategória 4–5 modelljének átlaga, 205/55 R16, 2026.11.22. (gumi.hu, gumiabroncs.hu, gumiwebshop.hu)
+    mid:  { pS: 26200, pW: 31900, pA: 27800, lS: 45000, lW: 35000, lA: 45000 },
+    prem: { pS: 34400, pW: 40500, pA: 35400, lS: 50000, lW: 40000, lA: 48000 }
+  };
+  var BASE = {
+    yrs: 4, kmY: 15000, wShare: 42, maxAge: 6,
+    remS: 20000, sellS: 0,
+    rims: true, home: false, rimP: 20000, rimLife: 10,
+    swapWheel: 3400, swapTyre: 5200, store: 3000, rot: 0,
+    v0: 50, dW: 25.0, dA: 31.5
+  };
+  var NUM = ["yrs","kmY","wShare","maxAge","pS","pW","pA","lS","lW","lA","remS","sellS","rimP","rimLife","swapWheel","swapTyre","store","rot","v0","dW","dA"];
+  var CHK = ["rims","home"];
+  var KEY = "gumikalk.v1";
+  var mode = "cash", preset = "prem";
+
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return (Math.round(n) + 0).toLocaleString("hu-HU") + " Ft"; }
+  function fmtN(n, d){ return n.toLocaleString("hu-HU", {maximumFractionDigits: d||0, minimumFractionDigits: d||0}); }
+  function val(id){ var v = parseFloat($(id).value); return isFinite(v) ? v : 0; }
+
+  function applyValues(obj){
+    Object.keys(obj).forEach(function(k){
+      var el = $(k); if(!el) return;
+      if(el.type === "checkbox") el.checked = !!obj[k]; else el.value = obj[k];
+    });
+  }
+  function setPreset(p){
+    preset = p; applyValues(PRESETS[p]);
+    $("pMid").classList.toggle("on", p === "mid");
+    $("pPrem").classList.toggle("on", p === "prem");
+  }
+  function save(){
+    try{
+      var o = {mode: mode, preset: preset};
+      NUM.forEach(function(k){ o[k] = $(k).value; });
+      CHK.forEach(function(k){ o[k] = $(k).checked; });
+      localStorage.setItem(KEY, JSON.stringify(o));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var o = JSON.parse(localStorage.getItem(KEY) || "null");
+      if(!o) return false;
+      applyValues(o); mode = o.mode || "cash"; preset = o.preset || "prem";
+      $("pMid").classList.toggle("on", preset === "mid");
+      $("pPrem").classList.toggle("on", preset === "prem");
+      return true;
+    }catch(e){ return false; }
+  }
+
+  function calc(){
+    var yrs = Math.max(1, val("yrs")), kmY = Math.max(0, val("kmY"));
+    var ws = Math.min(100, Math.max(0, val("wShare"))) / 100;
+    var kmTot = yrs * kmY, kmW = kmTot * ws, kmS = kmTot - kmW;
+    var pS = val("pS"), pW = val("pW"), pA = val("pA");
+    var lS = Math.max(1, val("lS")), lW = Math.max(1, val("lW")), lA = Math.max(1, val("lA"));
+    var maxAge = Math.max(1, val("maxAge"));
+    var remS = Math.max(0, val("remS")), sellS = Math.max(0, val("sellS"));
+    var rims = $("rims").checked, home = $("home").checked;
+    var rimP = val("rimP"), rimLife = Math.max(1, val("rimLife"));
+    var swapWheel = val("swapWheel"), swapTyre = val("swapTyre"), store = home ? 0 : val("store"), rot = val("rot");
+    var wear = mode === "wear";
+
+    // --- A) nyári + téli ---
+    var fracW = Math.max(kmW / lW, yrs / maxAge);          // a téli garnitúra elhasznált része
+    var setsW = Math.max(1, Math.ceil(fracW - 1e-9));
+    var extraS = Math.max(0, kmS - remS);                  // ennyi km-t kell új nyárin futni
+    var fracS = extraS / lS;
+    var setsS = extraS > 0 ? Math.ceil(fracS - 1e-9) : 0;
+    var swaps = 2 * yrs;                                   // most fel a téli, tavasszal le ... (évente 2)
+    var swapCostA = 4 * (rims ? swapWheel : swapTyre);
+    // Külön felni esetén az új gumit fel kell szerelni a felnire: ez a sima kerékcseréhez képest
+    // (átszerelés − kerékcsere) többletdíj. Külön felni nélkül az új gumi felszerelése egybeesik egy szezonális cserével.
+    var mountNew = rims ? 4 * Math.max(0, swapTyre - swapWheel) : 0;
+    var A = {
+      tyre: wear ? 4*pW*fracW + 4*pS*fracS : setsW*4*pW + setsS*4*pS,
+      mount: swaps * swapCostA + (setsW + setsS) * mountNew,
+      storage: swaps * 4 * store,
+      rims: rims ? (wear ? 4*rimP*Math.min(1, yrs/rimLife) : 4*rimP) : 0,
+      credit: 0
+    };
+
+    // --- B) négyévszakos ---
+    var fracA = Math.max(kmTot / lA, yrs / maxAge);
+    var setsA = Math.max(1, Math.ceil(fracA - 1e-9));
+    var mountA = 4 * swapTyre;                             // a meglévő alufelnire szerelve
+    var B = {
+      tyre: wear ? 4*pA*fracA : setsA*4*pA,
+      mount: setsA * mountA + rot * yrs,
+      storage: 0,                                          // nincs tárolandó második garnitúra
+      rims: 0,
+      credit: -sellS
+    };
+    function sum(o){ return o.tyre + o.mount + o.storage + o.rims + o.credit; }
+    var tA = sum(A), tB = sum(B);
+
+    // --- kiírás ---
+    $("totA").textContent = fmt(tA);
+    $("totB").textContent = fmt(tB);
+    $("subA").textContent = fmtN(tA / (kmTot/1000)) + " Ft / 1000 km · " + fmtN(tA / yrs) + " Ft / év";
+    $("subB").textContent = fmtN(tB / (kmTot/1000)) + " Ft / 1000 km · " + fmtN(tB / yrs) + " Ft / év";
+    var diff = tA - tB;
+    var cheaper = diff > 0 ? "B) négyévszakos" : "A) nyári + téli";
+    $("verdict").innerHTML = Math.abs(diff) < 1 ? "A két megoldás ugyanannyiba kerül." :
+      "<b>" + cheaper + "</b> az olcsóbb, " + yrs + " év alatt <b>" + fmt(Math.abs(diff)) + "</b> különbséggel (" +
+      fmtN(Math.abs(diff) / yrs) + " Ft/év). " +
+      (mode === "cash" ? "Ez a ténylegesen kifizetett pénz; a megmaradt profil értéke nincs benne." :
+                         "Ez a kopással arányos költség; a periódus végén megmaradó profil nem terheli.");
+    $("modeNote").textContent = mode === "cash"
+      ? "Kifizetés: minden garnitúrát teljes áron számol, amelyet az időszak alatt meg kell venni."
+      : "Elhasznált érték: a gumi árából csak a ténylegesen lefutott km (vagy az öregedés) arányos részét számolja; a felnit az élettartamára osztja szét.";
+
+    // sávok
+    var maxT = Math.max(tA - A.credit, tB - B.credit, 1);
+    function bar(label, o){
+      var segs = [["seg1",o.tyre],["seg2",o.mount],["seg3",o.storage],["seg4",o.rims]];
+      var h = '<div class="bar"><span class="lab">'+label+'</span><span class="track">';
+      segs.forEach(function(s){ if(s[1] > 0) h += '<span class="seg '+s[0]+'" style="width:'+(100*s[1]/maxT)+'%" title="'+fmt(s[1])+'"></span>'; });
+      h += '</span></div>';
+      return h;
+    }
+    $("bars").innerHTML = bar("A) nyári + téli", A) + bar("B) négyévszakos", B);
+
+    var rows = [
+      ["Gumi", A.tyre, B.tyre],
+      ["Szerelés, szezonális csere", A.mount, B.mount],
+      ["Tárolás", A.storage, B.storage],
+      ["Második felniszett", A.rims, B.rims],
+      ["Eladott nyári garnitúra", A.credit, B.credit]
+    ];
+    $("tbl").tBodies[0].innerHTML = rows.map(function(r){
+      return "<tr><td>"+r[0]+"</td><td>"+fmt(r[1])+"</td><td>"+fmt(r[2])+"</td></tr>";
+    }).join("");
+    $("tbl").tFoot.innerHTML = "<tr><td>Összesen</td><td>"+fmt(tA)+"</td><td>"+fmt(tB)+"</td></tr>";
+
+    function pct(f){ return fmtN(Math.min(f,9.99)*100) + "%"; }
+    var whenA = lA / Math.max(1,kmY);
+    var kmRows = [
+      ["Téli (új)", kmW, lW, fracW, setsW > 1 ? (setsW-1)+" db további garnitúra" : "nem"],
+      ["Nyári (meglévő, még "+fmtN(remS)+" km)", Math.min(kmS, remS), remS, remS>0 ? Math.min(kmS,remS)/remS : 0, setsS > 0 ? "igen, kb. "+fmtN(remS/Math.max(1,kmY*(1-ws)),1)+". év után" : "nem"],
+      ["Nyári (új, ha kell)", extraS, lS, fracS, setsS > 0 ? setsS+" garnitúra" : "–"],
+      ["Négyévszakos", kmTot, lA, fracA, setsA > 1 ? "igen, kb. "+fmtN(Math.min(whenA, maxAge),1)+". év után" : "nem"]
+    ];
+    $("kmt").tBodies[0].innerHTML = kmRows.map(function(r){
+      return "<tr><td>"+r[0]+"</td><td>"+fmtN(r[1])+" km</td><td>"+fmtN(r[2])+" km</td><td>"+pct(r[3])+"</td><td>"+r[4]+"</td></tr>";
+    }).join("");
+
+    // biztonság
+    var v0 = val("v0"), dW = val("dW"), dA = val("dA");
+    function vres(dRef, d){ return d > dRef ? v0 * Math.sqrt(1 - dRef/d) : 0; }
+    var sr = [
+      ["Négyévszakos vs. téli (hó)", dA - dW, dW>0 ? (dA/dW-1) : 0, vres(dW,dA)]
+    ];
+    $("saf").tBodies[0].innerHTML = sr.map(function(r){
+      var cls = r[1] > 0 ? "pos" : "neg";
+      return "<tr><td>"+r[0]+"</td><td class='d "+cls+"'>"+(r[1]>0?"+":"")+fmtN(r[1],1)+" m</td><td class='"+cls+"'>"+(r[2]>0?"+":"")+fmtN(r[2]*100)+"%</td><td>"+(r[3]>0? fmtN(r[3])+" km/h" : "–")+"</td></tr>";
+    }).join("");
+
+    save();
+  }
+
+  // események
+  document.querySelectorAll("input").forEach(function(el){ el.addEventListener("input", calc); el.addEventListener("change", calc); });
+  $("pMid").addEventListener("click", function(){ setPreset("mid"); calc(); });
+  $("pPrem").addEventListener("click", function(){ setPreset("prem"); calc(); });
+  $("reset").addEventListener("click", function(){ applyValues(BASE); setPreset("prem"); calc(); });
+  function setMode(m){ mode = m; $("mCash").classList.toggle("on", m==="cash"); $("mWear").classList.toggle("on", m==="wear"); calc(); }
+  $("mCash").addEventListener("click", function(){ setMode("cash"); });
+  $("mWear").addEventListener("click", function(){ setMode("wear"); });
+  $("theme").addEventListener("click", function(){
+    var r = document.documentElement, cur = r.getAttribute("data-theme");
+    var dark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    r.setAttribute("data-theme", dark ? "light" : "dark");
+  });
+
+  applyValues(BASE); setPreset("prem");
+  load();
+  setMode(mode);
+})();
+</script>
+</body>
+</html>

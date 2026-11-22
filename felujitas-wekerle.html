@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felújítási kalkulátor</title>
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d1f21; --muted:#5f6368; --line:#e2e0d8;
+  --accent:#1f6f5c; --accent-soft:#e3f0ec; --warn:#a15c00; --warn-soft:#fbefdc;
+  --bad:#a12b2b; --bad-soft:#f8e3e3; --good:#1f6f5c; --chip:#efede6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181a; --panel:#1f2225; --ink:#e8e6e1; --muted:#a3a7ab; --line:#33373b;
+    --accent:#5cc2a6; --accent-soft:#1d3530; --warn:#e3a14a; --warn-soft:#3a2d1a;
+    --bad:#e57d7d; --bad-soft:#3a2020; --good:#5cc2a6; --chip:#2a2e32;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181a; --panel:#1f2225; --ink:#e8e6e1; --muted:#a3a7ab; --line:#33373b;
+  --accent:#5cc2a6; --accent-soft:#1d3530; --warn:#e3a14a; --warn-soft:#3a2d1a;
+  --bad:#e57d7d; --bad-soft:#3a2020; --good:#5cc2a6; --chip:#2a2e32;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:20px 16px 8px;max-width:1240px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+header p{margin:0;color:var(--muted);max-width:820px}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:18px;align-items:start}
+main>section{min-width:0}
+@media (max-width:860px){main{grid-template-columns:1fr} #inputs{order:2}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0}
+.row label{color:var(--muted);font-size:.9rem;flex:1}
+.row input[type=number],.row select{width:118px;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;text-align:right}
+.row select{text-align:left;width:150px}
+.unit{color:var(--muted);font-size:.8rem;width:52px}
+.measure{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0}
+.measure>.head{display:flex;align-items:center;gap:8px;font-weight:600}
+.measure.off .sub{opacity:.45}
+.switch{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);margin-bottom:10px;font-weight:600;cursor:pointer}
+.switch input{width:20px;height:20px;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.presets button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.presets button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+:root[data-theme="dark"] .presets button.active{color:#10201b}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .l{color:var(--muted);font-size:.8rem}
+.kpi .v{font-size:1.3rem;font-weight:650;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{color:var(--muted);font-size:.78rem}
+.status{padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:.92rem}
+.status.ok{background:var(--accent-soft)}
+.status.warn{background:var(--warn-soft)}
+.status.bad{background:var(--bad-soft)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.85rem}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:.8rem;vertical-align:bottom}
+tr.sel td{background:var(--accent-soft)}
+tbody tr{cursor:pointer}
+.tablewrap{overflow-x:auto}
+.grp{border-left:2px solid var(--line)}
+.tag{display:inline-block;padding:1px 6px;border-radius:5px;font-size:.78rem;font-weight:600}
+.tag.ok{background:var(--accent-soft);color:var(--good)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+h2{font-size:1.05rem;margin:18px 0 8px}
+.note{color:var(--muted);font-size:.82rem;margin-top:8px}
+.note li{margin:3px 0}
+.themebtn{float:right;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <button class="themebtn" id="themeBtn" type="button">Téma</button>
+  <h1>Energetikai felújítás – Wekerle+ kalkulátor</h1>
+  <p>1978-as, 100 m²-es kockaház. Minden szürke mező átírható. A Wekerle+ feltételei 2026. novemberi bejelentéseken alapulnak (kormányrendelet még nincs), a költségek és megtakarítások becslések.</p>
+</header>
+<main>
+<section class="panel" id="inputs">
+  <div class="note" style="margin:0 0 4px">Felújítási elemek (bármilyen kombináció bejelölhető):</div>
+  <div class="measure" data-m="attic">
+    <div class="head"><input type="checkbox" id="m_attic"> Padlásfödém-szigetelés</div>
+    <div class="sub">
+      <div class="row"><label for="atticCost">Költség</label><input type="number" id="atticCost" value="1000000" step="50000"><span class="unit">Ft</span></div>
+      <div class="row"><label for="atticRed">Fűtési igény csökkenése</label><input type="number" id="atticRed" value="22" step="1"><span class="unit">%</span></div>
+    </div>
+  </div>
+  <div class="measure" data-m="facade">
+    <div class="head"><input type="checkbox" id="m_facade"> Homlokzati hőszigetelés</div>
+    <div class="sub">
+      <div class="row"><label for="facadeCost">Költség</label><input type="number" id="facadeCost" value="2800000" step="50000"><span class="unit">Ft</span></div>
+      <div class="row"><label for="facadeRed">Fűtési igény csökkenése</label><input type="number" id="facadeRed" value="25" step="1"><span class="unit">%</span></div>
+    </div>
+  </div>
+  <div class="measure" data-m="hp">
+    <div class="head"><input type="checkbox" id="m_hp"> Levegő-víz hőszivattyú</div>
+    <div class="sub">
+      <div class="row"><label for="hpCost0">Költség szigeteletlen házba</label><input type="number" id="hpCost0" value="4500000" step="50000"><span class="unit">Ft</span></div>
+      <div class="row"><label for="hpCost1">Költség teljesen szigetelt házba</label><input type="number" id="hpCost1" value="4000000" step="50000"><span class="unit">Ft</span></div>
+      <div class="row"><label for="scop0">SCOP szigeteletlenül</label><input type="number" id="scop0" value="2.8" step="0.1"><span class="unit"></span></div>
+      <div class="row"><label for="scop1">SCOP szigetelve</label><input type="number" id="scop1" value="3.3" step="0.1"><span class="unit"></span></div>
+      <div class="row"><label for="copDhw">COP melegvízre</label><input type="number" id="copDhw" value="2.5" step="0.1"><span class="unit"></span></div>
+    </div>
+  </div>
+  <div class="measure" data-m="pv">
+    <div class="head"><input type="checkbox" id="m_pv"> Napelem</div>
+    <div class="sub">
+      <div class="row"><label for="pvCost">Költség</label><input type="number" id="pvCost" value="2000000" step="50000"><span class="unit">Ft</span></div>
+      <div class="row"><label for="kwp">Teljesítmény</label><input type="number" id="kwp" value="4" step="0.5"><span class="unit">kWp</span></div>
+      <div class="row"><label for="yield">Éves hozam</label><input type="number" id="yield" value="1250" step="25"><span class="unit">kWh/kWp</span></div>
+      <div class="row"><label for="sc">Saját felhasználás aránya</label><input type="number" id="sc" value="30" step="5"><span class="unit">%</span></div>
+      <div class="row"><label for="feed">Visszatáplálás ára</label><input type="number" id="feed" value="7" step="1"><span class="unit">Ft/kWh</span></div>
+    </div>
+  </div>
+
+  <details open>
+    <summary>Wekerle+ feltételek</summary>
+    <div class="row"><label for="rating">Besorolás felújítás előtt</label>
+      <select id="rating"><option value="0">A–C (csak hitel)</option><option value="0.3">D–G (30%)</option><option value="0.5" selected>H–I (50%)</option></select></div>
+    <div class="row"><label for="rate">Kamat (fix)</label><input type="number" id="rate" value="3" step="0.1"><span class="unit">%/év</span></div>
+    <div class="row"><label for="years">Futamidő</label><input type="number" id="years" value="15" step="1"><span class="unit">év</span></div>
+    <div class="row"><label for="loanMax">Hitel felső határa</label><input type="number" id="loanMax" value="15000000" step="500000"><span class="unit">Ft</span></div>
+    <div class="row"><label for="ownPct">Önerő a hitelen felül</label><input type="number" id="ownPct" value="5" step="1"><span class="unit">%</span></div>
+    <div class="row"><label for="ownMax">Önerő legfeljebb</label><input type="number" id="ownMax" value="500000" step="50000"><span class="unit">Ft</span></div>
+    <div class="row"><label for="pvCap">Napelem legfeljebb a hitel</label><input type="number" id="pvCap" value="20" step="1"><span class="unit">%-a</span></div>
+    <div class="row"><label for="strict">Csak ≥30% primerenergia-megtakarításnál jár támogatás</label><input type="checkbox" id="strict" checked></div>
+    <div class="row"><label for="budget">Saját keret</label><input type="number" id="budget" value="6000000" step="100000"><span class="unit">Ft</span></div>
+  </details>
+
+  <details>
+    <summary>Fogyasztás</summary>
+    <div class="row"><label for="gas">Gáz összesen</label><input type="number" id="gas" value="2100" step="10"><span class="unit">m³/év</span></div>
+    <div class="row"><label for="dhw">ebből melegvíz</label><input type="number" id="dhw" value="280" step="10"><span class="unit">m³/év</span></div>
+    <div class="row"><label for="cook">ebből főzés</label><input type="number" id="cook" value="70" step="10"><span class="unit">m³/év</span></div>
+    <div class="row"><label for="elec">Áram</label><input type="number" id="elec" value="3200" step="50"><span class="unit">kWh/év</span></div>
+    <div class="row"><label for="mjm3">Gáz fűtőértéke</label><input type="number" id="mjm3" value="34.87" step="0.01"><span class="unit">MJ/m³</span></div>
+    <div class="row"><label for="eta">Mostani kazán hatásfoka</label><input type="number" id="eta" value="85" step="1"><span class="unit">%</span></div>
+  </details>
+
+  <details>
+    <summary>Energiaárak (bruttó)</summary>
+    <div class="row"><label for="noRezsi">Rezsicsökkentés megszűnése (minden piaci áron)</label><input type="checkbox" id="noRezsi"></div>
+    <div class="row"><label for="g1">Gáz, kedvezményes</label><input type="number" id="g1" value="2.9" step="0.01"><span class="unit">Ft/MJ</span></div>
+    <div class="row"><label for="g2">Gáz, a határ felett</label><input type="number" id="g2" value="22.002" step="0.1"><span class="unit">Ft/MJ</span></div>
+    <div class="row"><label for="gLim">Kedvezményes gázmennyiség</label><input type="number" id="gLim" value="63645" step="100"><span class="unit">MJ/év</span></div>
+    <div class="row"><label for="e1">Áram, kedvezményes (A1)</label><input type="number" id="e1" value="36.21" step="0.1"><span class="unit">Ft/kWh</span></div>
+    <div class="row"><label for="e2">Áram, a határ felett</label><input type="number" id="e2" value="70.10" step="0.1"><span class="unit">Ft/kWh</span></div>
+    <div class="row"><label for="eLim">Kedvezményes áram</label><input type="number" id="eLim" value="2523" step="1"><span class="unit">kWh/év</span></div>
+    <div class="row"><label for="hTariff">H-tarifa a hőszivattyúra (külön mérő)</label><input type="checkbox" id="hTariff" checked></div>
+    <div class="row"><label for="hPrice">H-tarifa ára</label><input type="number" id="hPrice" value="23.15" step="0.1"><span class="unit">Ft/kWh</span></div>
+    <div class="row"><label for="hShareHeat">Fűtés a fűtési idényben (H-tarifán)</label><input type="number" id="hShareHeat" value="95" step="1"><span class="unit">%</span></div>
+    <div class="row"><label for="hShareDhw">Melegvíz a fűtési idényben</label><input type="number" id="hShareDhw" value="50" step="1"><span class="unit">%</span></div>
+  </details>
+
+  <details>
+    <summary>30%-os feltétel becslése</summary>
+    <div class="row"><label for="fGas">Primerenergia-tényező, gáz</label><input type="number" id="fGas" value="1.1" step="0.05"><span class="unit"></span></div>
+    <div class="row"><label for="fEl">Primerenergia-tényező, áram</label><input type="number" id="fEl" value="2.3" step="0.05"><span class="unit"></span></div>
+    <div class="row"><label for="pvCert">Napelem beszámít a hőszivattyú áramába</label><input type="checkbox" id="pvCert"></div>
+    <p class="note">Ez csak durva előrejelzés. A tényleges döntést a felújítás előtti és utáni energetikai tanúsítvány hozza, amely szabványos (nem a valós) fogyasztással számol.</p>
+  </details>
+</section>
+
+<section>
+  <label class="switch"><input type="checkbox" id="support" checked> Wekerle+ támogatás és hitel bekapcsolva</label>
+  <div class="presets" id="presets"></div>
+  <div id="status" class="status"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Összehasonlítás – az összes változat a mostani beállításokkal</h2>
+  <div class="panel tablewrap">
+    <table id="cmp">
+      <thead>
+        <tr>
+          <th rowspan="2">Változat</th>
+          <th rowspan="2">Beruházás</th>
+          <th rowspan="2">Éves<br>megtakarítás</th>
+          <th rowspan="2" class="grp">Megtérülés<br>támogatás<br>nélkül</th>
+          <th colspan="5" class="grp" style="text-align:center">Wekerle+</th>
+        </tr>
+        <tr>
+          <th class="grp">30%-os<br>feltétel</th>
+          <th>Támogatás</th>
+          <th>Saját pénz</th>
+          <th>Havi<br>törlesztő</th>
+          <th>Megtérülés</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <ul class="note">
+    <li><b>Megtérülés támogatás nélkül</b> = beruházás ÷ éves megtakarítás (saját pénzből fizetve).</li>
+    <li><b>Megtérülés Wekerle+-szal</b> = (saját pénz + az összes törlesztőrészlet, kamattal együtt) ÷ éves megtakarítás. A támogatást a bank a felújítás utáni tanúsítvány után előtörlesztésként írja jóvá; a kalkulátor úgy számol, hogy a törlesztő ezután a maradék tőkére csökken (a futamidő marad).</li>
+    <li>A megtakarítás a mai árakkal, infláció és árváltozás nélkül számolva. A gáz kedvezményes sávja után minden megspórolt köbméter csak ~100 Ft-ot ér, ezért számít nagyon, hogy mi kerül egy csomagba.</li>
+    <li>Ha egy sorban ✗ áll és a szigorú mód be van kapcsolva, ott a kalkulátor támogatás nélküli, 3%-os hitellel számol – nem biztos, hogy ilyen hitelt egyáltalán adnak.</li>
+  </ul>
+
+  <h2>A kiválasztott változat energiamérlege</h2>
+  <div class="panel tablewrap"><table id="bal"><tbody></tbody></table></div>
+</section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const fmt = new Intl.NumberFormat('hu-HU',{maximumFractionDigits:0});
+  const ft = v => fmt.format(Math.round(v)) + ' Ft';
+  const eft = v => fmt.format(Math.round(v/1000)) + ' e Ft';
+  const mft = v => (v/1e6).toLocaleString('hu-HU',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' M Ft';
+  const yrs = v => !isFinite(v) || v<=0 ? 'nem térül meg' : (v>60 ? '60+ év' : v.toLocaleString('hu-HU',{minimumFractionDigits:1,maximumFractionDigits:1}) + ' év');
+
+  const PRESETS = [
+    {key:'attic',  name:'Padlás',              sel:{attic:1}},
+    {key:'facade', name:'Homlokzat',           sel:{facade:1}},
+    {key:'pv',     name:'Napelem',             sel:{pv:1}},
+    {key:'hp',     name:'Hőszivattyú',         sel:{hp:1}},
+    {key:'ins',    name:'Szigetelés egyben',   sel:{attic:1,facade:1}},
+    {key:'inshp',  name:'Szigetelés + hőszivattyú', sel:{attic:1,facade:1,hp:1}},
+    {key:'all',    name:'Minden együtt',       sel:{attic:1,facade:1,hp:1,pv:1}}
+  ];
+
+  const num = id => { const v = parseFloat(String($(id).value).replace(',','.')); return isFinite(v) ? v : 0; };
+  const chk = id => $(id).checked;
+
+  function params(){
+    return {
+      gas:num('gas'), dhw:num('dhw'), cook:num('cook'), elec:num('elec'), mjm3:num('mjm3'), eta:num('eta')/100,
+      g1:num('g1'), g2:num('g2'), gLim:num('gLim'), e1:num('e1'), e2:num('e2'), eLim:num('eLim'),
+      noRezsi:chk('noRezsi'), hTariff:chk('hTariff'), hPrice:num('hPrice'), hShareHeat:num('hShareHeat')/100, hShareDhw:num('hShareDhw')/100,
+      atticCost:num('atticCost'), atticRed:num('atticRed')/100, facadeCost:num('facadeCost'), facadeRed:num('facadeRed')/100,
+      hpCost0:num('hpCost0'), hpCost1:num('hpCost1'), scop0:num('scop0'), scop1:num('scop1'), copDhw:num('copDhw'),
+      pvCost:num('pvCost'), kwp:num('kwp'), yld:num('yield'), sc:num('sc')/100, feed:num('feed'),
+      support:chk('support'), grantRate:parseFloat($('rating').value), rate:num('rate')/100, years:num('years'),
+      loanMax:num('loanMax'), ownPct:num('ownPct')/100, ownMax:num('ownMax'), pvCap:num('pvCap')/100, strict:chk('strict'),
+      budget:num('budget'), fGas:num('fGas'), fEl:num('fEl'), pvCert:chk('pvCert')
+    };
+  }
+
+  function gasCost(p, m3){
+    const mj = Math.max(0,m3)*p.mjm3;
+    if (p.noRezsi) return mj*p.g2;
+    return Math.min(mj,p.gLim)*p.g1 + Math.max(0,mj-p.gLim)*p.g2;
+  }
+  function elCost(p, kwh){
+    kwh = Math.max(0,kwh);
+    if (p.noRezsi) return kwh*p.e2;
+    return Math.min(kwh,p.eLim)*p.e1 + Math.max(0,kwh-p.eLim)*p.e2;
+  }
+
+  // Energy & cost model for a selection {attic,facade,hp,pv}
+  function energy(p, sel){
+    const kwhM3 = p.mjm3/3.6;
+    const heatGas0 = Math.max(0, p.gas - p.dhw - p.cook);
+    const fa = sel.attic ? p.atticRed : 0, ff = sel.facade ? p.facadeRed : 0;
+    const red = 1-(1-fa)*(1-ff);
+    const rmax = 1-(1-p.atticRed)*(1-p.facadeRed);
+    const lvl = rmax>0 ? Math.min(1, red/rmax) : 0;
+    const heatGas1 = heatGas0*(1-red);
+    let gasAfter, hpHeat=0, hpDhw=0, scop=null;
+    if (sel.hp){
+      scop = p.scop0 + (p.scop1-p.scop0)*lvl;
+      hpHeat = heatGas1*kwhM3*p.eta/scop;
+      hpDhw  = p.dhw*kwhM3*p.eta/p.copDhw;
+      gasAfter = p.cook;
+    } else gasAfter = p.cook + p.dhw + heatGas1;
+    const hpEl = hpHeat+hpDhw;
+    const pvProd = sel.pv ? p.kwp*p.yld : 0;
+    let mainLoad = p.elec, hIn=0, hOut=0;
+    if (sel.hp){
+      if (p.hTariff){ hIn = hpHeat*p.hShareHeat + hpDhw*p.hShareDhw; hOut = hpEl - hIn; }
+      else mainLoad += hpEl;
+    }
+    const self = Math.min(pvProd*p.sc, mainLoad);
+    const exp = pvProd - self;
+    const imp = mainLoad - self;
+    const hPriceEff = p.noRezsi ? p.e2 : p.hPrice;
+    const cGas = gasCost(p, gasAfter);
+    const cEl = elCost(p, imp) + hIn*hPriceEff + elCost(p, hOut); // H-meter off-season has its own limit
+    const rev = exp*p.feed;
+    const cost = cGas + cEl - rev;
+    // primary energy (certificate-like ratio; excludes cooking and household electricity)
+    const prim0 = (p.gas - p.cook)*kwhM3*p.fGas;
+    const pvCredit = (p.pvCert && sel.hp) ? Math.min(pvProd, hpEl) : 0;
+    const prim1 = (gasAfter - p.cook)*kwhM3*p.fGas + Math.max(0, hpEl - pvCredit)*p.fEl;
+    const primSave = prim0>0 ? 1 - prim1/prim0 : 0;
+    return {red, lvl, scop, gasAfter, hpHeat, hpDhw, hpEl, hIn, hOut, pvProd, self, exp, imp, cGas, cEl, rev, cost, primSave};
+  }
+
+  function items(p, sel, lvl){
+    const it = {attic:0,facade:0,hp:0,pv:0};
+    if (sel.attic) it.attic = p.atticCost;
+    if (sel.facade) it.facade = p.facadeCost;
+    if (sel.hp) it.hp = p.hpCost0 + (p.hpCost1-p.hpCost0)*lvl;
+    if (sel.pv) it.pv = p.pvCost;
+    return it;
+  }
+
+  function annuity(P, r, years){
+    const n = Math.round(years*12), i = r/12;
+    if (P<=0 || n<=0) return 0;
+    if (i===0) return P/n;
+    return P*i/(1-Math.pow(1+i,-n));
+  }
+
+  function loanFrom(p, elig){
+    let L = elig/(1+p.ownPct);
+    if (L*p.ownPct > p.ownMax) L = elig - p.ownMax;
+    return Math.max(0, Math.min(L, p.loanMax));
+  }
+
+  function finance(p, it, savings, primSave, withSupport){
+    const total = it.attic+it.facade+it.hp+it.pv;
+    if (!withSupport){
+      return {total, own:total, loan:0, grant:0, monthly:0, paid:total, payback: savings>0 ? total/savings : Infinity, ok:null, rate:0};
+    }
+    const nonPv = total - it.pv;
+    let elig = total, L = 0;
+    for (let k=0;k<30;k++){ L = loanFrom(p, elig); elig = nonPv + Math.min(it.pv, p.pvCap*L); }
+    L = loanFrom(p, elig);
+    const ok = primSave >= 0.30;
+    const rate = (!p.strict || ok) ? p.grantRate : 0;
+    const grant = rate*L;
+    const monthly = annuity(L-grant, p.rate, p.years);
+    const own = total - L;
+    const paid = own + monthly*12*p.years;
+    return {total, own, loan:L, grant, monthly, paid, payback: savings>0 ? paid/savings : Infinity, ok, rate};
+  }
+
+  function evaluate(p, sel){
+    const base = energy(p, {});
+    const e = energy(p, sel);
+    const it = items(p, sel, e.lvl);
+    const savings = base.cost - e.cost;
+    return {sel, base, e, it, savings,
+      fin0: finance(p, it, savings, e.primSave, false),
+      fin1: finance(p, it, savings, e.primSave, true)};
+  }
+
+  function currentSel(){
+    return {attic:chk('m_attic'), facade:chk('m_facade'), hp:chk('m_hp'), pv:chk('m_pv')};
+  }
+  function setSel(sel){
+    ['attic','facade','hp','pv'].forEach(k => $('m_'+k).checked = !!sel[k]);
+  }
+  const sameSel = (a,b) => ['attic','facade','hp','pv'].every(k => !!a[k] === !!b[k]);
+
+  function tag(ok, ps){
+    const pct = Math.round(ps*100) + '%';
+    if (ps >= 0.35) return '<span class="tag ok">✓ ~'+pct+'</span>';
+    if (ps >= 0.30) return '<span class="tag warn">✓? ~'+pct+'</span>';
+    if (ps >= 0.25) return '<span class="tag warn">✗? ~'+pct+'</span>';
+    return '<span class="tag bad">✗ ~'+pct+'</span>';
+  }
+
+  function render(){
+    const p = params();
+    const sel = currentSel();
+    document.querySelectorAll('.measure').forEach(m => m.classList.toggle('off', !$('m_'+m.dataset.m).checked));
+    document.querySelectorAll('#presets button').forEach((b,i) => b.classList.toggle('active', sameSel(PRESETS[i].sel, sel)));
+
+    const r = evaluate(p, sel);
+    const any = sel.attic||sel.facade||sel.hp||sel.pv;
+    const f = p.support ? r.fin1 : r.fin0;
+    const st = $('status');
+    if (!any){
+      st.className='status warn'; st.textContent='Válassz legalább egy felújítási elemet (fent a gombokkal vagy a jelölőnégyzetekkel).';
+    } else if (!p.support){
+      st.className='status warn'; st.innerHTML='Támogatás <b>kikapcsolva</b>: a kalkulátor úgy számol, hogy az egészet saját pénzből fizetitek.';
+    } else if (p.grantRate===0){
+      st.className='status warn'; st.innerHTML='A–C besorolásnál a bejelentés szerint nincs vissza nem térítendő támogatás, csak a 3%-os hitel.';
+    } else if (r.e.primSave >= 0.30){
+      st.className='status ok'; st.innerHTML='Becsült primerenergia-megtakarítás <b>~'+Math.round(r.e.primSave*100)+'%</b> → a 30%-os feltétel valószínűleg teljesül, a támogatás '+Math.round(p.grantRate*100)+'%.';
+    } else {
+      st.className='status bad'; st.innerHTML='Becsült primerenergia-megtakarítás csak <b>~'+Math.round(r.e.primSave*100)+'%</b> → ez a változat önmagában valószínűleg <b>nem</b> éri el a 30%-ot.'+(p.strict?' A kalkulátor támogatás nélkül számol (a szigorú mód kikapcsolható a „Wekerle+ feltételek” alatt).':' (A szigorú mód ki van kapcsolva, ezért a támogatást mégis beszámolja.)');
+    }
+
+    const left = p.budget - f.own;
+    const netMonthly = r.savings/12 - f.monthly;
+    $('kpis').innerHTML = [
+      ['Beruházás', mft(f.total), ''],
+      ['Vissza nem térítendő', mft(f.grant), p.support ? 'hitel: '+mft(f.loan) : 'kikapcsolva'],
+      ['Saját pénz most', mft(f.own), 'keretből marad: '+mft(left)],
+      ['Havi törlesztő', ft(f.monthly), p.support ? p.years+' év, '+(p.rate*100).toLocaleString('hu-HU')+'%' : 'nincs hitel'],
+      ['Éves megtakarítás', ft(r.savings), 'havi '+ft(r.savings/12)],
+      ['Havi egyenleg', (netMonthly>=0?'+':'')+ft(netMonthly), 'megtakarítás − törlesztő'],
+      ['Megtérülés', any ? yrs(f.payback) : '–', p.support ? 'kamattal együtt' : 'saját pénzből']
+    ].map(k => '<div class="kpi"><div class="l">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+
+    // comparison
+    const tb = $('cmp').querySelector('tbody');
+    tb.innerHTML = PRESETS.map((pr,i) => {
+      const x = evaluate(p, pr.sel);
+      const a = x.fin0, b = x.fin1;
+      const grantTxt = b.grant>0 ? mft(b.grant) : (p.strict && !b.ok && p.grantRate>0 ? '0 (✗)' : '0');
+      return '<tr data-i="'+i+'" class="'+(sameSel(pr.sel, sel)?'sel':'')+'">'+
+        '<td>'+pr.name+'</td><td>'+mft(a.total)+'</td><td>'+eft(x.savings)+'</td>'+
+        '<td class="grp">'+yrs(a.payback)+'</td>'+
+        '<td class="grp">'+tag(b.ok, x.e.primSave)+'</td><td>'+grantTxt+'</td><td>'+mft(b.own)+'</td><td>'+ft(b.monthly)+'</td><td>'+yrs(b.payback)+'</td></tr>';
+    }).join('');
+
+    // balance
+    const e = r.e, b0 = r.base;
+    const rows = [
+      ['', 'Most', 'Felújítás után'],
+      ['Gáz (m³/év)', fmt.format(p.gas), fmt.format(e.gasAfter)],
+      ['Gázköltség', ft(b0.cGas), ft(e.cGas)],
+      ['Áram a fő mérőn (kWh/év)', fmt.format(b0.imp), fmt.format(e.imp)],
+      ['Hőszivattyú árama (kWh/év)', '–', sel.hp ? fmt.format(e.hpEl)+(p.hTariff?' (ebből H-tarifán '+fmt.format(e.hIn)+')':'') : '–'],
+      ['Hőszivattyú SCOP', '–', sel.hp ? e.scop.toLocaleString('hu-HU',{maximumFractionDigits:2}) : '–'],
+      ['Napelem termelés / ebből saját (kWh)', '–', sel.pv ? fmt.format(e.pvProd)+' / '+fmt.format(e.self) : '–'],
+      ['Áramköltség', ft(b0.cEl), ft(e.cEl)],
+      ['Visszatáplálás bevétele', '–', sel.pv ? '−'+ft(e.rev) : '–'],
+      ['Energiaköltség összesen', ft(b0.cost), ft(e.cost)],
+      ['Becsült primerenergia-megtakarítás', '', Math.round(e.primSave*100)+'%']
+    ];
+    $('bal').querySelector('tbody').innerHTML = rows.map((rw,i) => i===0
+      ? '<tr><th>'+rw[0]+'</th><th>'+rw[1]+'</th><th>'+rw[2]+'</th></tr>'
+      : '<tr><td>'+rw[0]+'</td><td>'+rw[1]+'</td><td>'+rw[2]+'</td></tr>').join('');
+  }
+
+  // presets
+  $('presets').innerHTML = PRESETS.map((pr,i) => '<button type="button" data-i="'+i+'">'+pr.name+'</button>').join('');
+  $('presets').addEventListener('click', ev => { const b = ev.target.closest('button'); if(!b) return; setSel(PRESETS[+b.dataset.i].sel); render(); });
+  $('cmp').querySelector('tbody').addEventListener('click', ev => { const tr = ev.target.closest('tr'); if(!tr) return; setSel(PRESETS[+tr.dataset.i].sel); render(); });
+  document.addEventListener('input', render);
+  document.addEventListener('change', render);
+
+  // theme toggle
+  $('themeBtn').addEventListener('click', () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+  });
+
+  // expose for testing
+  window.__calc = {params, evaluate, PRESETS, setSel, render};
+  setSel(PRESETS[6].sel);
+  render();
+})();
+</script>
+</body>
+</html>

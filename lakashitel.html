@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lakáshitel-összehasonlító</title>
+<style>
+:root{
+  --bg:#f6f5f2; --panel:#ffffff; --ink:#1d1d1f; --muted:#62615c; --line:#dedbd3;
+  --accent:#1f5f8b; --accent-soft:#e3eef6; --good:#1d7a46; --good-soft:#e2f3e8;
+  --warn:#9a5b00; --warn-soft:#fbf0dc; --bad:#a32727; --bad-soft:#f8e2e2;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16171a; --panel:#1f2125; --ink:#ecebe8; --muted:#a3a19b; --line:#34363b;
+    --accent:#7fb6dc; --accent-soft:#1d3242; --good:#6fcf97; --good-soft:#173324;
+    --warn:#f0b85a; --warn-soft:#3a2d14; --bad:#f08a8a; --bad-soft:#3d1c1c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16171a; --panel:#1f2125; --ink:#ecebe8; --muted:#a3a19b; --line:#34363b;
+  --accent:#7fb6dc; --accent-soft:#1d3242; --good:#6fcf97; --good-soft:#173324;
+  --warn:#f0b85a; --warn-soft:#3a2d14; --bad:#f08a8a; --bad-soft:#3d1c1c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 12px}
+h3{font-size:.95rem;margin:0 0 8px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+p.lead{color:var(--muted);margin:0 0 20px;max-width:75ch}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0;font-size:.92rem}
+label span{color:var(--muted)}
+input[type=number],input[type=text],select{width:9.5em;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit;text-align:right}
+input[type=text]{text-align:left}
+input[type=checkbox]{width:18px;height:18px}
+.note{font-size:.82rem;color:var(--muted);margin-top:8px}
+.tablewrap{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.92rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:.8rem;color:var(--muted);font-weight:600}
+tr.flat td{background:var(--accent-soft);font-weight:600;text-align:left}
+tr.best td{background:var(--good-soft)}
+tr.na td{color:var(--muted)}
+.tag{display:inline-block;font-size:.75rem;padding:1px 7px;border-radius:999px;margin:2px 4px 0 0;font-weight:500}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.ok{background:var(--good-soft);color:var(--good)}
+.tag.info{background:var(--accent-soft);color:var(--accent)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .v{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:.85rem;color:var(--muted)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:var(--accent);margin-top:4px}
+section{margin-top:20px}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (max-width:520px){input[type=number],input[type=text],select{width:8em}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lakáshitel-összehasonlító</h1>
+  <p class="lead">Két lakás, három hitelkonstrukció: Otthon Start (2026. november 16-án megszűnt, itt csak összehasonlításként szerepel), Wekerle Plusz és piaci hitel. Minden mező átírható, az eredmény azonnal frissül. Az alapadatok a 2026. november 22-i állapotot tükrözik (források a valasz.md fájlban).</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Háztartás</h2>
+      <label>Önerő (Ft) <input type="number" id="own" value="8000000" step="500000"></label>
+      <label>Nettó havi jövedelem (Ft) <input type="number" id="income" value="900000" step="10000"></label>
+      <label>1. igénylő életkora <input type="number" id="age1" value="31" min="18" max="80"></label>
+      <label>2. igénylő életkora <input type="number" id="age2" value="29" min="18" max="80"></label>
+      <label>Közösen igényelnek (házas-/élettárs) <input type="checkbox" id="joint" checked></label>
+      <label>Futamidő (év) <input type="number" id="years" value="25" min="1" max="35"></label>
+      <p class="note">A Wekerle Plusznál házas- és élettársak csak együtt igényelhetnek, és mindkettőjüknek meg kell felelnie a korhatárnak (298/2026. Korm. r. 4. §).</p>
+    </div>
+
+    <div class="card">
+      <h2>A. lakás</h2>
+      <label>Megnevezés <input type="text" id="n1" value="Panel (1980)"></label>
+      <label>Vételár (Ft) <input type="number" id="p1" value="52000000" step="500000"></label>
+      <label>Hasznos alapterület (m²) <input type="number" id="a1" value="55" step="1"></label>
+      <label>Típus <select id="t1"><option value="used" selected>használt</option><option value="new">új (cégtől, első vevő)</option></select></label>
+      <h2 style="margin-top:16px">B. lakás</h2>
+      <label>Megnevezés <input type="text" id="n2" value="Új építésű"></label>
+      <label>Vételár (Ft) <input type="number" id="p2" value="70000000" step="500000"></label>
+      <label>Hasznos alapterület (m²) <input type="number" id="a2" value="55" step="1"></label>
+      <label>Típus <select id="t2"><option value="used">használt</option><option value="new" selected>új (cégtől, első vevő)</option></select></label>
+    </div>
+
+    <div class="card">
+      <h2>Kamatok és szabályok</h2>
+      <label>Otthon Start kamat (%) <input type="number" id="rOS" value="3" step="0.1"></label>
+      <label>Wekerle Plusz, új lakás (%) <input type="number" id="rWn" value="3" step="0.1"></label>
+      <label>Wekerle Plusz, használt (%) <input type="number" id="rWu" value="5" step="0.1"></label>
+      <label>Piaci kamat (%) <input type="number" id="rM" value="6.5" step="0.05"></label>
+      <label>Támogatott hitel max. (Ft) <input type="number" id="maxSub" value="50000000" step="1000000"></label>
+      <label>Max. vételár (Ft) <input type="number" id="maxPrice" value="100000000" step="1000000"></label>
+      <label>Max. négyzetméterár (Ft/m²) <input type="number" id="maxSqm" value="1500000" step="50000"></label>
+      <label>Min. önerő (%) <input type="number" id="minOwn" value="10" step="1"></label>
+      <label>Wekerle korhatár (év alatt) <input type="number" id="ageMax" value="45" step="1"></label>
+      <label>Hiányzó rész piaci hitelből <input type="checkbox" id="topup" checked></label>
+      <div class="row" style="margin-top:10px"><button id="reset">Alapértékek visszaállítása</button></div>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>Eredmények</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>Konstrukció</th><th>Hitel összesen</th><th>Ebből támogatott</th><th>Havi törlesztő</th>
+          <th>Teljes visszafizetés</th><th>Kamat összesen</th><th>Önerő + visszafizetés</th><th>JTM</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="note">Annuitásos számítás, havi törlesztéssel, a futamidő alatt változatlan kamattal. A díjak, a biztosítás és az értékbecslés nincsenek benne (THM ≠ kamat). A piaci 10 éves fix kamat a 11. évtől változhat. A JTM-korlát 800 ezer Ft nettó jövedelem felett 60%, alatta 50% (legalább 10 éves kamatfixálás esetén). Hitelfedezeti limit: első lakásnál 90%.</p>
+  </section>
+</div>
+
+<script>
+const ids=["own","income","age1","age2","joint","years","n1","p1","a1","t1","n2","p2","a2","t2","rOS","rWn","rWu","rM","maxSub","maxPrice","maxSqm","minOwn","ageMax","topup"];
+const defaults={};
+ids.forEach(id=>{const e=document.getElementById(id);defaults[id]=e.type==="checkbox"?e.checked:e.value;});
+const $=id=>document.getElementById(id);
+const v=id=>{const e=$(id);if(e.type==="checkbox")return e.checked;if(e.type==="number")return parseFloat(e.value)||0;return e.value;};
+const ft=x=>Math.round(x).toLocaleString("hu-HU")+" Ft";
+const mft=x=>(x/1e6).toLocaleString("hu-HU",{minimumFractionDigits:1,maximumFractionDigits:1})+" M Ft";
+function pmt(P,r,n){if(P<=0)return 0;const i=r/12;return i===0?P/n:P*i/(1-Math.pow(1+i,-n));}
+
+function scenario(kind,flat,h){
+  const n=h.years*12, need=Math.max(0,flat.price-h.own), tags=[];
+  const ownPct=flat.price>0?h.own/flat.price*100:0;
+  let subRate=null, eligible=true;
+  if(kind==="OS"){subRate=v("rOS")/100;tags.push(["info","megszűnt 2026.11.16. – csak összehasonlítás"]);}
+  if(kind==="W"){subRate=(flat.type==="new"?v("rWn"):v("rWu"))/100;
+    const ages=h.joint?[h.age1,h.age2]:[h.age1];
+    if(ages.some(a=>a>=v("ageMax")||a<18)){eligible=false;tags.push(["bad","korhatár miatt nem jogosult"]);}
+  }
+  if(kind!=="M"){
+    if(flat.price>v("maxPrice")){eligible=false;tags.push(["bad","vételár a limit felett"]);}
+    if(flat.area>0&&flat.price/flat.area>v("maxSqm")){eligible=false;tags.push(["bad","négyzetméterár a limit felett"]);}
+    if(ownPct+1e-9<v("minOwn")){eligible=false;tags.push(["bad","kevés az önerő ("+ownPct.toFixed(1)+"%)"]);}
+  }
+  let sub=0,mkt=0;
+  if(kind==="M"){mkt=need;}
+  else if(eligible){sub=Math.min(need,v("maxSub"));const rest=need-sub;
+    if(rest>0){if(v("topup")){mkt=rest;tags.push(["warn",mft(rest)+" piaci kiegészítő hitel"]);}
+      else{tags.push(["bad","hiányzik "+mft(rest)]);}}}
+  else return {kind,na:true,tags};
+  const rM=v("rM")/100;
+  const m=pmt(sub,subRate||0,n)+pmt(mkt,rM,n);
+  const loan=sub+mkt, total=m*n, jtm=h.income>0?m/h.income*100:0;
+  const jtmMax=h.income>=800000?60:50;
+  if(jtm>jtmMax)tags.push(["bad","JTM-korlát ("+jtmMax+"%) felett"]);
+  const ltv=flat.price>0?loan/flat.price*100:0;
+  if(ltv>90+1e-9)tags.push(["bad","hitelfedezet "+ltv.toFixed(0)+"% > 90%"]);
+  else if(kind==="M"&&ltv>80)tags.push(["warn","LTV "+ltv.toFixed(0)+"%: csak első lakásnál (max. 90%)"]);
+  const endAge=Math.max(h.age1,h.joint?h.age2:0)+h.years;
+  if(endAge>65)tags.push(["warn","futamidő végén "+endAge+" éves – bankonként eltérő korlát"]);
+  return {kind,loan,sub,mkt,m,total,interest:total-loan,outlay:total+h.own,jtm,tags};
+}
+
+const labels={OS:"Otthon Start",W:"Wekerle Plusz",M:"Piaci hitel"};
+function render(){
+  const h={own:v("own"),income:v("income"),age1:v("age1"),age2:v("age2"),joint:v("joint"),years:Math.max(1,v("years"))};
+  const flats=[{name:v("n1")||"A. lakás",price:v("p1"),area:v("a1"),type:v("t1")},{name:v("n2")||"B. lakás",price:v("p2"),area:v("a2"),type:v("t2")}];
+  const res=flats.map(f=>["OS","W","M"].map(k=>scenario(k,f,h)));
+  const maxOut=Math.max(...res.flat().filter(r=>!r.na).map(r=>r.outlay),1);
+  let html="";
+  flats.forEach((f,i)=>{
+    const sqm=f.area>0?Math.round(f.price/f.area).toLocaleString("hu-HU")+" Ft/m²":"";
+    html+=`<tr class="flat"><td colspan="8">${esc(f.name)} – ${mft(f.price)}, ${f.area} m² (${sqm}), ${f.type==="new"?"új":"használt"}; hiteligény: ${mft(Math.max(0,f.price-h.own))}</td></tr>`;
+    const real=res[i].filter(r=>!r.na&&r.kind!=="OS");
+    const best=real.length?real.reduce((a,b)=>a.outlay<b.outlay?a:b):null;
+    res[i].forEach(r=>{
+      const tags=r.tags.map(t=>`<span class="tag ${t[0]}">${t[1]}</span>`).join("");
+      if(r.na){html+=`<tr class="na"><td>${labels[r.kind]}<br>${tags}</td><td colspan="7">nem igényelhető</td></tr>`;return;}
+      const rate=r.kind==="M"?v("rM"):(r.kind==="OS"?v("rOS"):(f.type==="new"?v("rWn"):v("rWu")));
+      html+=`<tr class="${r===best?"best":""}"><td>${labels[r.kind]} <span class="num">(${rate.toLocaleString("hu-HU")}%)</span>${r===best?' <span class="tag ok">legolcsóbb elérhető</span>':""}<br>${tags}</td>
+        <td class="num">${mft(r.loan)}</td><td class="num">${mft(r.sub)}</td><td class="num"><b>${ft(r.m)}</b></td>
+        <td class="num">${mft(r.total)}</td><td class="num">${mft(r.interest)}</td>
+        <td class="num">${mft(r.outlay)}<div class="bar" style="width:${(r.outlay/maxOut*100).toFixed(1)}%"></div></td><td class="num">${r.jtm.toFixed(1).replace(".",",")}%</td></tr>`;
+    });
+  });
+  $("tbody").innerHTML=html;
+
+  // KPI-k
+  const k=[];
+  flats.forEach((f,i)=>{const os=res[i][0],w=res[i][1];
+    if(!os.na&&!w.na){const d=w.m-os.m;k.push([d===0?"0 Ft":(d>0?"+":"")+ft(d)+" / hó",`${esc(f.name)}: Wekerle Plusz vs. Otthon Start (${(w.total-os.total>=0?"+":"")}${mft(w.total-os.total)} összesen)`]);}
+  });
+  const bestOf=i=>{const r=res[i].filter(x=>!x.na&&x.kind!=="OS");return r.length?r.reduce((a,b)=>a.outlay<b.outlay?a:b):null;};
+  const b1=bestOf(0),b2=bestOf(1);
+  if(b1&&b2){const d=b2.outlay-b1.outlay;const cheaper=d>0?flats[0].name:flats[1].name;
+    k.push([mft(Math.abs(d)),`ennyivel olcsóbb összesen (önerő + visszafizetés): ${esc(cheaper)}`]);
+    k.push([ft(Math.abs(b2.m-b1.m))+" / hó",`havi különbség a két lakás legolcsóbb elérhető hitele között`]);}
+  $("kpis").innerHTML=k.map(x=>`<div class="kpi"><div class="v">${x[0]}</div><div class="l">${x[1]}</div></div>`).join("");
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+ids.forEach(id=>{$(id).addEventListener("input",render);$(id).addEventListener("change",render);});
+$("reset").addEventListener("click",()=>{ids.forEach(id=>{const e=$(id);if(e.type==="checkbox")e.checked=defaults[id];else e.value=defaults[id];});render();});
+render();
+</script>
+</body>
+</html>
